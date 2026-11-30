@@ -61,3 +61,17 @@ alembic upgrade head
 pytest
 ruff check .
 ```
+
+## Project Management APIs (PBAC)
+
+All project endpoints require a valid Bearer JWT (`Authorization: Bearer <token>`). Authorization is enforced via the centralized PBAC engine (`authorize(user, action, resource)`):
+
+| Method | Endpoint | Description | Authorization Rule |
+|--------|----------|-------------|--------------------|
+| `POST` | `/api/v1/projects` | Create project | Any authenticated user (becomes owner) |
+| `GET` | `/api/v1/projects` | List accessible projects (`skip`, `limit`) | Owned or explicit member projects only |
+| `GET` | `/api/v1/projects/{project_id}` | Get project details & members | `view` policy — project members (including owner) |
+| `PATCH` | `/api/v1/projects/{project_id}` | Partial project update | `update` policy — project owner only |
+| `DELETE` | `/api/v1/projects/{project_id}` | Delete project | `delete` policy — project owner only |
+| `POST` | `/api/v1/projects/{project_id}/members` | Add member by email | `update` policy — project owner only |
+| `DELETE` | `/api/v1/projects/{project_id}/members/{user_id}` | Remove member | `update` policy — project owner only (owner cannot be removed) |
